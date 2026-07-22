@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import heroImg from "@/assets/tino-hero.jpg";
 import {
   ArrowUpRight,
@@ -20,6 +20,7 @@ export const Route = createFileRoute("/")({
 const NAV = [
   { href: "#about", label: "About" },
   { href: "#projects", label: "Projects" },
+  { href: "/portfolio", label: "Creator Portfolio", internal: true as const },
   { href: "#community", label: "Community" },
   { href: "#contact", label: "Contact" },
 ];
@@ -80,16 +81,27 @@ function Nav() {
           </span>
         </a>
         <nav className="hidden items-center gap-8 md:flex">
-          {NAV.map((n) => (
-            <a
-              key={n.href}
-              href={n.href}
-              className="group relative text-sm text-muted-foreground transition-colors hover:text-foreground"
-            >
-              {n.label}
-              <span className="absolute -bottom-1 left-0 h-px w-0 bg-gradient-gold transition-all duration-300 group-hover:w-full" />
-            </a>
-          ))}
+          {NAV.map((n) =>
+            "internal" in n ? (
+              <Link
+                key={n.href}
+                to={n.href}
+                className="group relative text-sm text-muted-foreground transition-colors hover:text-foreground"
+              >
+                {n.label}
+                <span className="absolute -bottom-1 left-0 h-px w-0 bg-gradient-gold transition-all duration-300 group-hover:w-full" />
+              </Link>
+            ) : (
+              <a
+                key={n.href}
+                href={n.href}
+                className="group relative text-sm text-muted-foreground transition-colors hover:text-foreground"
+              >
+                {n.label}
+                <span className="absolute -bottom-1 left-0 h-px w-0 bg-gradient-gold transition-all duration-300 group-hover:w-full" />
+              </a>
+            )
+          )}
         </nav>
         <a
           href="https://t.me/superairdrop79"

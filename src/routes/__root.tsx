@@ -81,9 +81,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "description", content: "From Saigon streets to the global chain. Honest alpha, trading insights, and airdrop hunting from Tino Ha." },
       { name: "author", content: "Tino Ha" },
       { property: "og:title", content: "Tino Ha — Crypto Trader & Content Creator" },
-      { property: "og:description", content: "From Saigon streets to the global chain. Honest alpha, trading insights, and airdrop hunting." },
+      { property: "og:description", content: "From Saigon streets to the global chain. Honest alpha, trading insights, and airdrop hunting from Tino Ha." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Tino Ha — Crypto Trader & Content Creator" },
+      { name: "twitter:description", content: "From Saigon streets to the global chain. Honest alpha, trading insights, and airdrop hunting from Tino Ha." },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/oJU2D38m0gNkE6o8RJBwZxwk2ph1/social-images/social-1784715387850-logo-blue.webp" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/oJU2D38m0gNkE6o8RJBwZxwk2ph1/social-images/social-1784715387850-logo-blue.webp" },
     ],
     links: [
       {

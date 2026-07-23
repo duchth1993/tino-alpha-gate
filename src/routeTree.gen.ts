@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as KnowledgeBaseRouteImport } from './routes/knowledge-base'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as KnowledgeBaseSlugRouteImport } from './routes/knowledge-base.$slug'
 
 const PortfolioRoute = PortfolioRouteImport.update({
   id: '/portfolio',
@@ -28,34 +29,47 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const KnowledgeBaseSlugRoute = KnowledgeBaseSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => KnowledgeBaseRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/knowledge-base': typeof KnowledgeBaseRoute
+  '/knowledge-base': typeof KnowledgeBaseRouteWithChildren
   '/portfolio': typeof PortfolioRoute
+  '/knowledge-base/$slug': typeof KnowledgeBaseSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/knowledge-base': typeof KnowledgeBaseRoute
+  '/knowledge-base': typeof KnowledgeBaseRouteWithChildren
   '/portfolio': typeof PortfolioRoute
+  '/knowledge-base/$slug': typeof KnowledgeBaseSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/knowledge-base': typeof KnowledgeBaseRoute
+  '/knowledge-base': typeof KnowledgeBaseRouteWithChildren
   '/portfolio': typeof PortfolioRoute
+  '/knowledge-base/$slug': typeof KnowledgeBaseSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/knowledge-base' | '/portfolio'
+  fullPaths: '/' | '/knowledge-base' | '/portfolio' | '/knowledge-base/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/knowledge-base' | '/portfolio'
-  id: '__root__' | '/' | '/knowledge-base' | '/portfolio'
+  to: '/' | '/knowledge-base' | '/portfolio' | '/knowledge-base/$slug'
+  id:
+    | '__root__'
+    | '/'
+    | '/knowledge-base'
+    | '/portfolio'
+    | '/knowledge-base/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  KnowledgeBaseRoute: typeof KnowledgeBaseRoute
+  KnowledgeBaseRoute: typeof KnowledgeBaseRouteWithChildren
   PortfolioRoute: typeof PortfolioRoute
 }
 
@@ -82,12 +96,31 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/knowledge-base/$slug': {
+      id: '/knowledge-base/$slug'
+      path: '/$slug'
+      fullPath: '/knowledge-base/$slug'
+      preLoaderRoute: typeof KnowledgeBaseSlugRouteImport
+      parentRoute: typeof KnowledgeBaseRoute
+    }
   }
 }
 
+interface KnowledgeBaseRouteChildren {
+  KnowledgeBaseSlugRoute: typeof KnowledgeBaseSlugRoute
+}
+
+const KnowledgeBaseRouteChildren: KnowledgeBaseRouteChildren = {
+  KnowledgeBaseSlugRoute: KnowledgeBaseSlugRoute,
+}
+
+const KnowledgeBaseRouteWithChildren = KnowledgeBaseRoute._addFileChildren(
+  KnowledgeBaseRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  KnowledgeBaseRoute: KnowledgeBaseRoute,
+  KnowledgeBaseRoute: KnowledgeBaseRouteWithChildren,
   PortfolioRoute: PortfolioRoute,
 }
 export const routeTree = rootRouteImport

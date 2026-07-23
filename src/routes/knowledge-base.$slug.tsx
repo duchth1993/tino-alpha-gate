@@ -91,7 +91,7 @@ function CategoryPage() {
           Knowledge Base
         </div>
         <h1 className="font-display text-4xl font-bold leading-[1.1] tracking-tight md:text-6xl">
-          {category.title.split(" & ").map((part, i, arr) => (
+          {category.title.split(" & ").map((part: string, i: number, arr: string[]) => (
             <span key={i}>
               {part}
               {i < arr.length - 1 && (
@@ -108,7 +108,7 @@ function CategoryPage() {
       <section className="mx-auto max-w-6xl px-6 py-12 pb-24">
         <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
           <div className="space-y-6">
-            {category.articles.map((article, index) => (
+            {category.articles.map((article: Article, index: number) => (
               <ArticleCard
                 key={article.title}
                 article={article}

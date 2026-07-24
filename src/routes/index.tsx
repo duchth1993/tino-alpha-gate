@@ -10,6 +10,12 @@ import {
   TrendingUp,
   Users,
   MessageCircle,
+  Bot,
+  Search,
+  Shield,
+  Brain,
+  Zap,
+  ChevronRight,
 } from "lucide-react";
 import { useState } from "react";
 

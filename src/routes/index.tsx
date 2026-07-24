@@ -366,6 +366,119 @@ function Projects() {
   );
 }
 
+function TinoAgent() {
+  return (
+    <section id="agent" className="mx-auto max-w-6xl px-6 py-24">
+      <div className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card/60 p-10 backdrop-blur md:p-16">
+        <div className="absolute -top-40 -right-40 h-96 w-96 rounded-full bg-primary/15 blur-[120px]" />
+        <div className="absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-[#FFAA00]/10 blur-[120px]" />
+
+        <div className="relative grid gap-12 lg:grid-cols-2 lg:items-center">
+          <div>
+            <div className="mb-4 inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-primary">
+              <span className="h-px w-8 bg-gradient-gold" />
+              AI Powered
+            </div>
+            <h2 className="font-display text-4xl font-bold leading-tight md:text-5xl">
+              Meet <span className="text-gradient-gold">Tino Agent.</span>
+            </h2>
+            <p className="mt-5 max-w-lg text-muted-foreground leading-relaxed">
+              Tino Agent is your personal AI crypto companion that helps you analyze projects,
+              find alpha, manage risk, and answer trading questions in real-time.
+            </p>
+
+            <div className="mt-8 grid gap-4 sm:grid-cols-2">
+              <AgentFeature icon={<Search className="h-5 w-5" />} title="Project Research Assistant" />
+              <AgentFeature icon={<Zap className="h-5 w-5" />} title="Alpha Hunting Helper" />
+              <AgentFeature icon={<Shield className="h-5 w-5" />} title="Risk Management Advisor" />
+              <AgentFeature icon={<Brain className="h-5 w-5" />} title="Market Sentiment Analysis" />
+            </div>
+
+            <a
+              href="#contact"
+              className="mt-10 group inline-flex items-center gap-2 rounded-full bg-gradient-gold px-6 py-3 text-sm font-semibold text-background shadow-[0_0_30px_-6px_rgba(255,200,0,0.7)] transition-all hover:-translate-y-0.5"
+            >
+              <Bot className="h-4 w-4" />
+              Chat with Tino Agent
+              <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </a>
+          </div>
+
+          <div className="relative">
+            <div className="absolute -inset-4 rounded-3xl bg-gradient-gold opacity-20 blur-2xl" />
+            <div className="relative overflow-hidden rounded-2xl border border-primary/30 bg-background/80 shadow-2xl">
+              <div className="flex items-center justify-between border-b border-border/60 px-5 py-4">
+                <div className="flex items-center gap-3">
+                  <span className="grid h-9 w-9 place-items-center rounded-full bg-gradient-gold text-background">
+                    <Bot className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <div className="font-display text-sm font-semibold text-foreground">Tino Agent</div>
+                    <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                      <span className="relative flex h-1.5 w-1.5">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
+                        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                      </span>
+                      Online — Beta
+                    </div>
+                  </div>
+                </div>
+                <span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-[10px] font-medium text-primary">AI</span>
+              </div>
+
+              <div className="space-y-4 p-5">
+                <div className="flex justify-start">
+                  <div className="max-w-[80%] rounded-2xl rounded-tl-none border border-border bg-card/60 px-4 py-3 text-sm text-foreground">
+                    Hey Tino — what should I look at before apeing into a new L2?
+                  </div>
+                </div>
+                <div className="flex justify-end">
+                  <div className="max-w-[85%] rounded-2xl rounded-tr-none bg-gradient-gold px-4 py-3 text-sm font-medium text-background">
+                    Good question. Start with: team背景, tokenomics, real users, and a 30-day unlock schedule. Want me to run a quick risk scan?
+                  </div>
+                </div>
+                <div className="flex justify-start">
+                  <div className="max-w-[80%] rounded-2xl rounded-tl-none border border-border bg-card/60 px-4 py-3 text-sm text-foreground">
+                    Yes — and any alpha on upcoming testnets?
+                  </div>
+                </div>
+                <div className="flex justify-end">
+                  <div className="max-w-[85%] rounded-2xl rounded-tr-none bg-gradient-gold px-4 py-3 text-sm font-medium text-background">
+                    Scanning... I see 3 early-stage testnets with active grants and low competition. Dropping the shortlist now.
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 border-t border-border/60 px-5 py-4">
+                <input
+                  readOnly
+                  type="text"
+                  placeholder="Ask Tino Agent anything..."
+                  className="flex-1 rounded-full border border-border bg-background/60 px-4 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none"
+                />
+                <button className="grid h-9 w-9 place-items-center rounded-full bg-gradient-gold text-background transition-transform hover:scale-105">
+                  <Send className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function AgentFeature({ icon, title }: { icon: React.ReactNode; title: string }) {
+  return (
+    <div className="flex items-center gap-3 rounded-xl border border-border/60 bg-background/40 p-3 transition-colors hover:border-primary/40">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-gradient-gold text-background">
+        {icon}
+      </span>
+      <span className="text-sm font-medium text-foreground">{title}</span>
+    </div>
+  );
+}
+
 function Community() {
   return (
     <section id="community" className="mx-auto max-w-6xl px-6 py-24">

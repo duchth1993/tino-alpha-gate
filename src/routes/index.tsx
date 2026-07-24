@@ -58,6 +58,7 @@ function Index() {
       <Hero />
       <About />
       <Projects />
+      <TinoAgent />
       <Community />
       <Contact />
       <Footer />

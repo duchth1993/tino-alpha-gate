@@ -61,12 +61,10 @@ function resolveGeminiApiKey(explicitKey?: string | null): string | null {
   for (const candidate of candidates) {
     if (!candidate) continue;
 
-    if (candidate.startsWith("AIza") || candidate.startsWith("AIzaSy") || candidate.startsWith("gemini")) {
-      return candidate.trim();
-    }
+    const trimmedCandidate = candidate.trim().replace(/^['"]|['"]$/g, "");
 
-    if (candidate.includes("\\") || candidate.includes("/") || candidate.endsWith(".txt")) {
-      const resolvedPath = candidate.replace(/^['"]|['"]$/g, "");
+    if (trimmedCandidate.includes("\\") || trimmedCandidate.includes("/") || trimmedCandidate.endsWith(".txt")) {
+      const resolvedPath = trimmedCandidate;
       if (existsSync(resolvedPath)) {
         try {
           const content = readFileSync(resolvedPath, "utf8").trim();
@@ -77,7 +75,10 @@ function resolveGeminiApiKey(explicitKey?: string | null): string | null {
           // Ignore and continue.
         }
       }
+      continue;
     }
+
+    return normalizeApiKey(trimmedCandidate);
   }
 
   return null;

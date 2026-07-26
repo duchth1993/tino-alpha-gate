@@ -2,8 +2,6 @@ import "./lib/error-capture";
 
 import { existsSync, readFileSync } from "node:fs";
 
-import OpenAI from "openai";
-
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 
@@ -129,37 +127,52 @@ Context:
 
 Give the user a concise answer with one practical takeaway, one risk note, and a clear recommendation. Keep it grounded in the provided market data and avoid overclaiming.`;
 
-    const openai = new OpenAI({ apiKey });
-    const models = ["gpt-4o-mini", "gpt-4.1-mini", "gpt-4o"];
-    let completion;
+    const models = ["gpt-3.5-turbo", "gpt-4o-mini", "gpt-4.1-mini", "gpt-4o"];
+    let reply: string | null = null;
     let lastError: unknown;
 
     for (const model of models) {
       try {
-        completion = await openai.chat.completions.create({
-          model,
-          temperature: 0.7,
-          messages: [
-            {
-              role: "system",
-              content:
-                "You are a concise crypto assistant. Provide grounded, high-signal analysis, avoid hype, and include a short risk caveat.",
-            },
-            { role: "user", content: prompt },
-          ],
-          max_tokens: 220,
+        const response = await fetch("https://api.openai.com/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            authorization: `Bearer ${apiKey}`,
+          },
+          body: JSON.stringify({
+            model,
+            temperature: 0.7,
+            messages: [
+              {
+                role: "system",
+                content:
+                  "You are a concise crypto assistant. Provide grounded, high-signal analysis, avoid hype, and include a short risk caveat.",
+              },
+              { role: "user", content: prompt },
+            ],
+            max_tokens: 220,
+          }),
         });
+
+        const payload = (await response.json()) as {
+          error?: { message?: string };
+          choices?: Array<{ message?: { content?: string | null } }>;
+        };
+
+        if (!response.ok) {
+          throw new Error(payload.error?.message ?? `OpenAI request failed with status ${response.status}`);
+        }
+
+        reply = payload.choices?.[0]?.message?.content?.trim() ?? null;
         break;
       } catch (error) {
         lastError = error;
       }
     }
 
-    if (!completion) {
+    if (!reply) {
       throw lastError ?? new Error("No completion returned from OpenAI");
     }
-
-    const reply = completion.choices[0]?.message?.content?.trim() || "I couldn't generate a reply right now.";
 
     return Response.json({ reply });
   } catch (error) {

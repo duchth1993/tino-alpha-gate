@@ -50,13 +50,17 @@ function normalizeApiKey(value: string | null | undefined): string | null {
 }
 
 function resolveGeminiApiKey(explicitKey?: string | null): string | null {
-  const candidateKeys = [
+  const candidates = [
     normalizeApiKey(explicitKey),
     normalizeApiKey(process.env.GEMINI_API_KEY),
     normalizeApiKey(process.env.GOOGLE_API_KEY),
     normalizeApiKey(process.env.GEMINI_KEY),
     normalizeApiKey(process.env.GEMINI_API_KEY_FILE),
-    "AIzaSyC9yEGe-X-OexTjbntLEctVPjGdFl_TmT8",
+  ];
+
+  for (const candidate of candidates) {
+    if (!candidate) continue;
+
     if (candidate.startsWith("AIza") || candidate.startsWith("AIzaSy") || candidate.startsWith("gemini")) {
       return candidate.trim();
     }

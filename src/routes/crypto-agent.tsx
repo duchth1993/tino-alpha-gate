@@ -238,7 +238,7 @@ function CryptoAgentPage() {
     setChartData(buildMockChart(selectedCoin));
   }, [selectedCoin]);
 
-  const sendMessage = (query: string) => {
+  const sendMessage = async (query: string) => {
     const value = query.trim();
     if (!value) return;
 
@@ -247,14 +247,35 @@ function CryptoAgentPage() {
     setDraft(value);
     setIsReplying(true);
 
-    window.setTimeout(() => {
-      const reply = buildAssistantReply(selectedCoin, value);
+    try {
+      const response = await fetch("/api/crypto-agent", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          query: value,
+          asset: selectedCoin,
+          marketData,
+        }),
+      });
+
+      const data = (await response.json()) as { reply?: string };
+      const reply = data.reply || buildAssistantReply(selectedCoin, value);
+
       setMessages((prev) => [
         ...prev,
         { id: Date.now() + 1, role: "assistant", content: reply },
       ]);
+    } catch {
+      const fallbackReply = buildAssistantReply(selectedCoin, value);
+      setMessages((prev) => [
+        ...prev,
+        { id: Date.now() + 2, role: "assistant", content: fallbackReply },
+      ]);
+    } finally {
       setIsReplying(false);
-    }, 850);
+    }
   };
 
   return (

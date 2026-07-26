@@ -97,12 +97,17 @@ async function handleCryptoAgentRequest(request: Request): Promise<Response | nu
     const marketData = requestPayload.marketData ?? [];
 
     const apiKey = resolveGeminiApiKey(requestPayload.apiKey);
+    console.debug("crypto-agent request apiKey present:", Boolean(requestPayload.apiKey), "masked:", requestPayload.apiKey ? `${requestPayload.apiKey.slice(0, 4)}...` : "(none)");
     if (!apiKey) {
+      const hasExplicitKey = !!requestPayload.apiKey?.trim();
       return Response.json(
         {
           reply:
             "Gemini API key is not available yet. Please configure the key in the environment or provide the requested file.",
           error: "Missing or unreadable Gemini API key",
+          detail: hasExplicitKey
+            ? "Gemini key was provided but could not be parsed. Paste the raw key string exactly, without extra quotes or whitespace."
+            : "No Gemini key was provided in the request.",
         },
         { status: 500 },
       );

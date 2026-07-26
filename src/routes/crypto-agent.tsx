@@ -560,17 +560,17 @@ function CryptoAgentPage() {
 
                   <div className="mt-3 rounded-2xl border border-border bg-background/70 p-3">
                     <label className="text-[10px] uppercase tracking-[0.3em] text-primary" htmlFor="openai-key">
-                      OpenAI API key
+                      Gemini API key
                     </label>
                     <input
                       id="openai-key"
                       value={apiKeyInput}
                       onChange={(event) => setApiKeyInput(event.target.value)}
-                      placeholder="Paste your OpenAI key here"
+                      placeholder="Paste your Gemini API key here"
                       className="mt-2 w-full rounded-full border border-border bg-background/80 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-primary/40"
                     />
                     <p className="mt-2 text-xs text-muted-foreground">
-                      If the file-based setup does not work, paste the key here and send a message again.
+                      If the file-based setup does not work, paste the Gemini key here and send a message again.
                     </p>
                   </div>
 

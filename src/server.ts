@@ -49,20 +49,20 @@ function normalizeApiKey(value: string | null | undefined): string | null {
   return normalized ? normalized : null;
 }
 
-function resolveOpenAIApiKey(explicitKey?: string | null): string | null {
+function resolveGeminiApiKey(explicitKey?: string | null): string | null {
   const candidateKeys = [
     normalizeApiKey(explicitKey),
-    normalizeApiKey(process.env.OPENAI_API_KEY),
-    normalizeApiKey(process.env.OPENAI_KEY),
-    normalizeApiKey(process.env.OPENAI_API_KEY_FILE),
-    normalizeApiKey(process.env.OPENAI_KEY_FILE),
-    "d:\\Tino Ha 2025\\TINOHA\\Tino web\\openai-api-key.txt",
-    "D:\\Tino Ha 2025\\TINOHA\\Tino web\\openai-api-key.txt",
-    "d:/Tino Ha 2025/TINOHA/Tino web/openai-api-key.txt",
+    normalizeApiKey(process.env.GEMINI_API_KEY),
+    normalizeApiKey(process.env.GOOGLE_API_KEY),
+    normalizeApiKey(process.env.GEMINI_KEY),
+    normalizeApiKey(process.env.GEMINI_API_KEY_FILE),
+    "d:\\Tino Ha 2025\\TINOHA\\Tino web\\gemini-api-key.txt",
+    "D:\\Tino Ha 2025\\TINOHA\\Tino web\\gemini-api-key.txt",
+    "d:/Tino Ha 2025/TINOHA/Tino web/gemini-api-key.txt",
   ].filter((value): value is string => Boolean(value));
 
   for (const candidate of candidateKeys) {
-    if (candidate.startsWith("sk-")) {
+    if (candidate.startsWith("AIza") || candidate.startsWith("AIzaSy") || candidate.startsWith("gemini")) {
       return candidate.trim();
     }
 
@@ -96,13 +96,13 @@ async function handleCryptoAgentRequest(request: Request): Promise<Response | nu
     const asset = payload.asset;
     const marketData = payload.marketData ?? [];
 
-    const apiKey = resolveOpenAIApiKey(payload.apiKey);
+    const apiKey = resolveGeminiApiKey(payload.apiKey);
     if (!apiKey) {
       return Response.json(
         {
           reply:
-            "OpenAI API key is not available yet. Please configure the key in the environment or provide the requested file.",
-          error: "Missing or unreadable OpenAI API key",
+            "Gemini API key is not available yet. Please configure the key in the environment or provide the requested file.",
+          error: "Missing or unreadable Gemini API key",
         },
         { status: 500 },
       );
@@ -127,52 +127,46 @@ Context:
 
 Give the user a concise answer with one practical takeaway, one risk note, and a clear recommendation. Keep it grounded in the provided market data and avoid overclaiming.`;
 
-    const models = ["gpt-3.5-turbo", "gpt-4o-mini", "gpt-4.1-mini", "gpt-4o"];
-    let reply: string | null = null;
-    let lastError: unknown;
-
-    for (const model of models) {
-      try {
-        const response = await fetch("https://api.openai.com/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-            authorization: `Bearer ${apiKey}`,
-          },
-          body: JSON.stringify({
-            model,
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          contents: [
+            {
+              parts: [
+                {
+                  text: `${prompt}\n\nReply in a concise, practical style.`,
+                },
+              ],
+            },
+          ],
+          generationConfig: {
             temperature: 0.7,
-            messages: [
-              {
-                role: "system",
-                content:
-                  "You are a concise crypto assistant. Provide grounded, high-signal analysis, avoid hype, and include a short risk caveat.",
-              },
-              { role: "user", content: prompt },
-            ],
-            max_tokens: 220,
-          }),
-        });
+            maxOutputTokens: 220,
+          },
+        }),
+      },
+    );
 
-        const payload = (await response.json()) as {
-          error?: { message?: string };
-          choices?: Array<{ message?: { content?: string | null } }>;
-        };
+    const payload = (await response.json()) as {
+      error?: { message?: string };
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+    };
 
-        if (!response.ok) {
-          throw new Error(payload.error?.message ?? `OpenAI request failed with status ${response.status}`);
-        }
-
-        reply = payload.choices?.[0]?.message?.content?.trim() ?? null;
-        break;
-      } catch (error) {
-        lastError = error;
-      }
+    if (!response.ok) {
+      throw new Error(payload.error?.message ?? `Gemini request failed with status ${response.status}`);
     }
 
-    if (!reply) {
-      throw lastError ?? new Error("No completion returned from OpenAI");
+    const replyText = payload.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ?? null;
+    if (!replyText) {
+      throw new Error("Gemini did not return a completion");
     }
+
+    return Response.json({ reply: replyText });
 
     return Response.json({ reply });
   } catch (error) {
@@ -180,9 +174,9 @@ Give the user a concise answer with one practical takeaway, one risk note, and a
     const isAuthIssue = /api key|401|403|unauthorized|forbidden/i.test(message);
     const isModelIssue = /model|404|not found|access/i.test(message);
     const detail = isAuthIssue
-      ? "Please verify that the OpenAI key is valid and has access to the selected model."
+      ? "Please verify that the Gemini key is valid and has API access enabled."
       : isModelIssue
-        ? "Please verify that your OpenAI account has access to the selected model."
+        ? "Please verify that the selected Gemini model is available for your account."
         : "Please try again in a moment.";
 
     console.error("Crypto agent API error", error);

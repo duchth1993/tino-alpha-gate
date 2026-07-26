@@ -56,12 +56,7 @@ function resolveGeminiApiKey(explicitKey?: string | null): string | null {
     normalizeApiKey(process.env.GOOGLE_API_KEY),
     normalizeApiKey(process.env.GEMINI_KEY),
     normalizeApiKey(process.env.GEMINI_API_KEY_FILE),
-    "d:\\Tino Ha 2025\\TINOHA\\Tino web\\gemini-api-key.txt",
-    "D:\\Tino Ha 2025\\TINOHA\\Tino web\\gemini-api-key.txt",
-    "d:/Tino Ha 2025/TINOHA/Tino web/gemini-api-key.txt",
-  ].filter((value): value is string => Boolean(value));
-
-  for (const candidate of candidateKeys) {
+    "AIzaSyC9yEGe-X-OexTjbntLEctVPjGdFl_TmT8",
     if (candidate.startsWith("AIza") || candidate.startsWith("AIzaSy") || candidate.startsWith("gemini")) {
       return candidate.trim();
     }

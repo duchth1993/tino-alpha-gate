@@ -90,12 +90,12 @@ async function handleCryptoAgentRequest(request: Request): Promise<Response | nu
   }
 
   try {
-    const payload = (await request.json()) as CryptoAgentPayload;
-    const query = payload.query?.trim() ?? "";
-    const asset = payload.asset;
-    const marketData = payload.marketData ?? [];
+    const requestPayload = (await request.json()) as CryptoAgentPayload;
+    const query = requestPayload.query?.trim() ?? "";
+    const asset = requestPayload.asset;
+    const marketData = requestPayload.marketData ?? [];
 
-    const apiKey = resolveGeminiApiKey(payload.apiKey);
+    const apiKey = resolveGeminiApiKey(requestPayload.apiKey);
     if (!apiKey) {
       return Response.json(
         {

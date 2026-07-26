@@ -50,13 +50,17 @@ function normalizeApiKey(value: string | null | undefined): string | null {
 }
 
 function resolveGeminiApiKey(explicitKey?: string | null): string | null {
-  const candidateKeys = [
+  const candidates = [
     normalizeApiKey(explicitKey),
     normalizeApiKey(process.env.GEMINI_API_KEY),
     normalizeApiKey(process.env.GOOGLE_API_KEY),
     normalizeApiKey(process.env.GEMINI_KEY),
     normalizeApiKey(process.env.GEMINI_API_KEY_FILE),
-    "AIzaSyC9yEGe-X-OexTjbntLEctVPjGdFl_TmT8",
+  ];
+
+  for (const candidate of candidates) {
+    if (!candidate) continue;
+
     if (candidate.startsWith("AIza") || candidate.startsWith("AIzaSy") || candidate.startsWith("gemini")) {
       return candidate.trim();
     }
@@ -86,12 +90,12 @@ async function handleCryptoAgentRequest(request: Request): Promise<Response | nu
   }
 
   try {
-    const payload = (await request.json()) as CryptoAgentPayload;
-    const query = payload.query?.trim() ?? "";
-    const asset = payload.asset;
-    const marketData = payload.marketData ?? [];
+    const requestPayload = (await request.json()) as CryptoAgentPayload;
+    const query = requestPayload.query?.trim() ?? "";
+    const asset = requestPayload.asset;
+    const marketData = requestPayload.marketData ?? [];
 
-    const apiKey = resolveGeminiApiKey(payload.apiKey);
+    const apiKey = resolveGeminiApiKey(requestPayload.apiKey);
     if (!apiKey) {
       return Response.json(
         {

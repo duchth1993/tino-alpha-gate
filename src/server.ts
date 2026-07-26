@@ -1,6 +1,6 @@
 import "./lib/error-capture";
 
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 import OpenAI from "openai";
 
@@ -13,6 +13,7 @@ type ServerEntry = {
 
 type CryptoAgentPayload = {
   query: string;
+  apiKey?: string;
   asset: {
     id?: string;
     name?: string;
@@ -44,10 +45,19 @@ async function getServerEntry(): Promise<ServerEntry> {
   return serverEntryPromise;
 }
 
-function resolveOpenAIApiKey(): string | null {
+function normalizeApiKey(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const normalized = value.trim().replace(/^['"]|['"]$/g, "");
+  return normalized ? normalized : null;
+}
+
+function resolveOpenAIApiKey(explicitKey?: string | null): string | null {
   const candidateKeys = [
-    process.env.OPENAI_API_KEY,
-    process.env.OPENAI_KEY,
+    normalizeApiKey(explicitKey),
+    normalizeApiKey(process.env.OPENAI_API_KEY),
+    normalizeApiKey(process.env.OPENAI_KEY),
+    normalizeApiKey(process.env.OPENAI_API_KEY_FILE),
+    normalizeApiKey(process.env.OPENAI_KEY_FILE),
     "d:\\Tino Ha 2025\\TINOHA\\Tino web\\openai-api-key.txt",
     "D:\\Tino Ha 2025\\TINOHA\\Tino web\\openai-api-key.txt",
     "d:/Tino Ha 2025/TINOHA/Tino web/openai-api-key.txt",
@@ -58,13 +68,18 @@ function resolveOpenAIApiKey(): string | null {
       return candidate.trim();
     }
 
-    try {
-      const content = readFileSync(candidate, "utf8").trim();
-      if (content) {
-        return content;
+    if (candidate.includes("\\") || candidate.includes("/") || candidate.endsWith(".txt")) {
+      const resolvedPath = candidate.replace(/^['"]|['"]$/g, "");
+      if (existsSync(resolvedPath)) {
+        try {
+          const content = readFileSync(resolvedPath, "utf8").trim();
+          if (content) {
+            return normalizeApiKey(content);
+          }
+        } catch {
+          // Ignore and continue.
+        }
       }
-    } catch {
-      // Ignore and continue to the next candidate.
     }
   }
 
@@ -83,12 +98,13 @@ async function handleCryptoAgentRequest(request: Request): Promise<Response | nu
     const asset = payload.asset;
     const marketData = payload.marketData ?? [];
 
-    const apiKey = resolveOpenAIApiKey();
+    const apiKey = resolveOpenAIApiKey(payload.apiKey);
     if (!apiKey) {
       return Response.json(
         {
           reply:
             "OpenAI API key is not available yet. Please configure the key in the environment or provide the requested file.",
+          error: "Missing or unreadable OpenAI API key",
         },
         { status: 500 },
       );
@@ -114,29 +130,53 @@ Context:
 Give the user a concise answer with one practical takeaway, one risk note, and a clear recommendation. Keep it grounded in the provided market data and avoid overclaiming.`;
 
     const openai = new OpenAI({ apiKey });
-    const completion = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
-      temperature: 0.7,
-      messages: [
-        {
-          role: "system",
-          content:
-            "You are a concise crypto assistant. Provide grounded, high-signal analysis, avoid hype, and include a short risk caveat.",
-        },
-        { role: "user", content: prompt },
-      ],
-      max_tokens: 220,
-    });
+    const models = ["gpt-4o-mini", "gpt-4.1-mini", "gpt-4o"];
+    let completion;
+    let lastError: unknown;
+
+    for (const model of models) {
+      try {
+        completion = await openai.chat.completions.create({
+          model,
+          temperature: 0.7,
+          messages: [
+            {
+              role: "system",
+              content:
+                "You are a concise crypto assistant. Provide grounded, high-signal analysis, avoid hype, and include a short risk caveat.",
+            },
+            { role: "user", content: prompt },
+          ],
+          max_tokens: 220,
+        });
+        break;
+      } catch (error) {
+        lastError = error;
+      }
+    }
+
+    if (!completion) {
+      throw lastError ?? new Error("No completion returned from OpenAI");
+    }
 
     const reply = completion.choices[0]?.message?.content?.trim() || "I couldn't generate a reply right now.";
 
     return Response.json({ reply });
   } catch (error) {
+    const message = error instanceof Error ? error.message : "Unknown server error";
+    const isAuthIssue = /api key|401|403|unauthorized|forbidden/i.test(message);
+    const isModelIssue = /model|404|not found|access/i.test(message);
+    const detail = isAuthIssue
+      ? "Please verify that the OpenAI key is valid and has access to the selected model."
+      : isModelIssue
+        ? "Please verify that your OpenAI account has access to the selected model."
+        : "Please try again in a moment.";
+
     console.error("Crypto agent API error", error);
     return Response.json(
       {
-        reply:
-          "The assistant could not complete the request. Please try again in a moment or verify the API key configuration.",
+        reply: `The assistant could not complete the request. ${detail}`,
+        error: message,
       },
       { status: 500 },
     );

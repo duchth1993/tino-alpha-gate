@@ -197,6 +197,8 @@ function CryptoAgentPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [chartData, setChartData] = useState<PricePoint[]>([]);
+  const [apiKeyInput, setApiKeyInput] = useState("");
+  const [backendError, setBackendError] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -255,13 +257,18 @@ function CryptoAgentPage() {
         },
         body: JSON.stringify({
           query: value,
+          apiKey: apiKeyInput.trim() || undefined,
           asset: selectedCoin,
           marketData,
         }),
       });
 
-      const data = (await response.json()) as { reply?: string };
+      const data = (await response.json()) as { reply?: string; error?: string };
       const reply = data.reply || buildAssistantReply(selectedCoin, value);
+      setBackendError(data.error ?? null);
+      if (data.error) {
+        console.error("Crypto agent backend error:", data.error);
+      }
 
       setMessages((prev) => [
         ...prev,
@@ -550,6 +557,28 @@ function CryptoAgentPage() {
                       </button>
                     ))}
                   </div>
+
+                  <div className="mt-3 rounded-2xl border border-border bg-background/70 p-3">
+                    <label className="text-[10px] uppercase tracking-[0.3em] text-primary" htmlFor="openai-key">
+                      OpenAI API key
+                    </label>
+                    <input
+                      id="openai-key"
+                      value={apiKeyInput}
+                      onChange={(event) => setApiKeyInput(event.target.value)}
+                      placeholder="Paste your OpenAI key here"
+                      className="mt-2 w-full rounded-full border border-border bg-background/80 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-primary/40"
+                    />
+                    <p className="mt-2 text-xs text-muted-foreground">
+                      If the file-based setup does not work, paste the key here and send a message again.
+                    </p>
+                  </div>
+
+                  {backendError ? (
+                    <div className="mt-3 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-3 text-sm text-rose-300">
+                      {backendError}
+                    </div>
+                  ) : null}
 
                   <form
                     onSubmit={(event) => {

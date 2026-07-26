@@ -9,15 +9,21 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as PortfolioRouteImport } from './routes/portfolio'
-import { Route as KnowledgeBaseRouteImport } from './routes/knowledge-base'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CryptoAgentRouteImport } from './routes/crypto-agent'
+import { Route as KnowledgeBaseRouteImport } from './routes/knowledge-base'
+import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as KnowledgeBaseIndexRouteImport } from './routes/knowledge-base.index'
 import { Route as KnowledgeBaseSlugRouteImport } from './routes/knowledge-base.$slug'
 
-const PortfolioRoute = PortfolioRouteImport.update({
-  id: '/portfolio',
-  path: '/portfolio',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CryptoAgentRoute = CryptoAgentRouteImport.update({
+  id: '/crypto-agent',
+  path: '/crypto-agent',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KnowledgeBaseRoute = KnowledgeBaseRouteImport.update({
@@ -25,9 +31,9 @@ const KnowledgeBaseRoute = KnowledgeBaseRouteImport.update({
   path: '/knowledge-base',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const PortfolioRoute = PortfolioRouteImport.update({
+  id: '/portfolio',
+  path: '/portfolio',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KnowledgeBaseIndexRoute = KnowledgeBaseIndexRouteImport.update({
@@ -43,6 +49,7 @@ const KnowledgeBaseSlugRoute = KnowledgeBaseSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/crypto-agent': typeof CryptoAgentRoute
   '/knowledge-base': typeof KnowledgeBaseRouteWithChildren
   '/portfolio': typeof PortfolioRoute
   '/knowledge-base/$slug': typeof KnowledgeBaseSlugRoute
@@ -50,6 +57,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/crypto-agent': typeof CryptoAgentRoute
   '/portfolio': typeof PortfolioRoute
   '/knowledge-base/$slug': typeof KnowledgeBaseSlugRoute
   '/knowledge-base': typeof KnowledgeBaseIndexRoute
@@ -57,6 +65,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/crypto-agent': typeof CryptoAgentRoute
   '/knowledge-base': typeof KnowledgeBaseRouteWithChildren
   '/portfolio': typeof PortfolioRoute
   '/knowledge-base/$slug': typeof KnowledgeBaseSlugRoute
@@ -66,15 +75,22 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/crypto-agent'
     | '/knowledge-base'
     | '/portfolio'
     | '/knowledge-base/$slug'
     | '/knowledge-base/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/portfolio' | '/knowledge-base/$slug' | '/knowledge-base'
+  to:
+    | '/'
+    | '/crypto-agent'
+    | '/portfolio'
+    | '/knowledge-base/$slug'
+    | '/knowledge-base'
   id:
     | '__root__'
     | '/'
+    | '/crypto-agent'
     | '/knowledge-base'
     | '/portfolio'
     | '/knowledge-base/$slug'
@@ -83,17 +99,25 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CryptoAgentRoute: typeof CryptoAgentRoute
   KnowledgeBaseRoute: typeof KnowledgeBaseRouteWithChildren
   PortfolioRoute: typeof PortfolioRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/portfolio': {
-      id: '/portfolio'
-      path: '/portfolio'
-      fullPath: '/portfolio'
-      preLoaderRoute: typeof PortfolioRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/crypto-agent': {
+      id: '/crypto-agent'
+      path: '/crypto-agent'
+      fullPath: '/crypto-agent'
+      preLoaderRoute: typeof CryptoAgentRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/knowledge-base': {
@@ -103,11 +127,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof KnowledgeBaseRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/portfolio': {
+      id: '/portfolio'
+      path: '/portfolio'
+      fullPath: '/portfolio'
+      preLoaderRoute: typeof PortfolioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/knowledge-base/': {
@@ -143,6 +167,7 @@ const KnowledgeBaseRouteWithChildren = KnowledgeBaseRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CryptoAgentRoute: CryptoAgentRoute,
   KnowledgeBaseRoute: KnowledgeBaseRouteWithChildren,
   PortfolioRoute: PortfolioRoute,
 }

@@ -15,6 +15,7 @@ import { Route as CryptoAgentRouteImport } from './routes/crypto-agent'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as KnowledgeBaseIndexRouteImport } from './routes/knowledge-base.index'
 import { Route as KnowledgeBaseSlugRouteImport } from './routes/knowledge-base.$slug'
+import { Route as ApiChatRouteImport } from './routes/api/chat'
 
 const PortfolioRoute = PortfolioRouteImport.update({
   id: '/portfolio',
@@ -46,12 +47,18 @@ const KnowledgeBaseSlugRoute = KnowledgeBaseSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => KnowledgeBaseRoute,
 } as any)
+const ApiChatRoute = ApiChatRouteImport.update({
+  id: '/api/chat',
+  path: '/api/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/crypto-agent': typeof CryptoAgentRoute
   '/knowledge-base': typeof KnowledgeBaseRouteWithChildren
   '/portfolio': typeof PortfolioRoute
+  '/api/chat': typeof ApiChatRoute
   '/knowledge-base/$slug': typeof KnowledgeBaseSlugRoute
   '/knowledge-base/': typeof KnowledgeBaseIndexRoute
 }
@@ -59,6 +66,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/crypto-agent': typeof CryptoAgentRoute
   '/portfolio': typeof PortfolioRoute
+  '/api/chat': typeof ApiChatRoute
   '/knowledge-base/$slug': typeof KnowledgeBaseSlugRoute
   '/knowledge-base': typeof KnowledgeBaseIndexRoute
 }
@@ -68,6 +76,7 @@ export interface FileRoutesById {
   '/crypto-agent': typeof CryptoAgentRoute
   '/knowledge-base': typeof KnowledgeBaseRouteWithChildren
   '/portfolio': typeof PortfolioRoute
+  '/api/chat': typeof ApiChatRoute
   '/knowledge-base/$slug': typeof KnowledgeBaseSlugRoute
   '/knowledge-base/': typeof KnowledgeBaseIndexRoute
 }
@@ -78,6 +87,7 @@ export interface FileRouteTypes {
     | '/crypto-agent'
     | '/knowledge-base'
     | '/portfolio'
+    | '/api/chat'
     | '/knowledge-base/$slug'
     | '/knowledge-base/'
   fileRoutesByTo: FileRoutesByTo
@@ -85,6 +95,7 @@ export interface FileRouteTypes {
     | '/'
     | '/crypto-agent'
     | '/portfolio'
+    | '/api/chat'
     | '/knowledge-base/$slug'
     | '/knowledge-base'
   id:
@@ -93,6 +104,7 @@ export interface FileRouteTypes {
     | '/crypto-agent'
     | '/knowledge-base'
     | '/portfolio'
+    | '/api/chat'
     | '/knowledge-base/$slug'
     | '/knowledge-base/'
   fileRoutesById: FileRoutesById
@@ -102,6 +114,7 @@ export interface RootRouteChildren {
   CryptoAgentRoute: typeof CryptoAgentRoute
   KnowledgeBaseRoute: typeof KnowledgeBaseRouteWithChildren
   PortfolioRoute: typeof PortfolioRoute
+  ApiChatRoute: typeof ApiChatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -148,6 +161,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof KnowledgeBaseSlugRouteImport
       parentRoute: typeof KnowledgeBaseRoute
     }
+    '/api/chat': {
+      id: '/api/chat'
+      path: '/api/chat'
+      fullPath: '/api/chat'
+      preLoaderRoute: typeof ApiChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -170,6 +190,7 @@ const rootRouteChildren: RootRouteChildren = {
   CryptoAgentRoute: CryptoAgentRoute,
   KnowledgeBaseRoute: KnowledgeBaseRouteWithChildren,
   PortfolioRoute: PortfolioRoute,
+  ApiChatRoute: ApiChatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -27,6 +27,7 @@ const NAV = [
   { href: "#about", label: "About" },
   { href: "#projects", label: "Projects" },
   { href: "#agent", label: "Tino Agent" },
+  { href: "/agent-chat", label: "Agent Chat", internal: true as const },
   { href: "/portfolio", label: "Creator Portfolio", internal: true as const },
   { href: "/knowledge-base", label: "Knowledge Base", internal: true as const },
   { href: "/crypto-agent", label: "Crypto Agent", internal: true as const },

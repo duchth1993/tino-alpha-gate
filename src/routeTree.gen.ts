@@ -20,6 +20,7 @@ import { Route as KnowledgeBaseSlugRouteImport } from './routes/knowledge-base.$
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as AuthenticatedAgentChatRouteImport } from './routes/_authenticated/agent-chat'
 import { Route as AuthenticatedAgentChatIndexRouteImport } from './routes/_authenticated/agent-chat.index'
+import { Route as AuthenticatedAgentChatThreadIdRouteImport } from './routes/_authenticated/agent-chat.$threadId'
 
 const PortfolioRoute = PortfolioRouteImport.update({
   id: '/portfolio',
@@ -76,6 +77,12 @@ const AuthenticatedAgentChatIndexRoute =
     path: '/',
     getParentRoute: () => AuthenticatedAgentChatRoute,
   } as any)
+const AuthenticatedAgentChatThreadIdRoute =
+  AuthenticatedAgentChatThreadIdRouteImport.update({
+    id: '/$threadId',
+    path: '/$threadId',
+    getParentRoute: () => AuthenticatedAgentChatRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -87,6 +94,7 @@ export interface FileRoutesByFullPath {
   '/api/chat': typeof ApiChatRoute
   '/knowledge-base/$slug': typeof KnowledgeBaseSlugRoute
   '/knowledge-base/': typeof KnowledgeBaseIndexRoute
+  '/agent-chat/$threadId': typeof AuthenticatedAgentChatThreadIdRoute
   '/agent-chat/': typeof AuthenticatedAgentChatIndexRoute
 }
 export interface FileRoutesByTo {
@@ -97,6 +105,7 @@ export interface FileRoutesByTo {
   '/api/chat': typeof ApiChatRoute
   '/knowledge-base/$slug': typeof KnowledgeBaseSlugRoute
   '/knowledge-base': typeof KnowledgeBaseIndexRoute
+  '/agent-chat/$threadId': typeof AuthenticatedAgentChatThreadIdRoute
   '/agent-chat': typeof AuthenticatedAgentChatIndexRoute
 }
 export interface FileRoutesById {
@@ -111,6 +120,7 @@ export interface FileRoutesById {
   '/api/chat': typeof ApiChatRoute
   '/knowledge-base/$slug': typeof KnowledgeBaseSlugRoute
   '/knowledge-base/': typeof KnowledgeBaseIndexRoute
+  '/_authenticated/agent-chat/$threadId': typeof AuthenticatedAgentChatThreadIdRoute
   '/_authenticated/agent-chat/': typeof AuthenticatedAgentChatIndexRoute
 }
 export interface FileRouteTypes {
@@ -125,6 +135,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/knowledge-base/$slug'
     | '/knowledge-base/'
+    | '/agent-chat/$threadId'
     | '/agent-chat/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -135,6 +146,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/knowledge-base/$slug'
     | '/knowledge-base'
+    | '/agent-chat/$threadId'
     | '/agent-chat'
   id:
     | '__root__'
@@ -148,6 +160,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/knowledge-base/$slug'
     | '/knowledge-base/'
+    | '/_authenticated/agent-chat/$threadId'
     | '/_authenticated/agent-chat/'
   fileRoutesById: FileRoutesById
 }
@@ -240,15 +253,24 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAgentChatIndexRouteImport
       parentRoute: typeof AuthenticatedAgentChatRoute
     }
+    '/_authenticated/agent-chat/$threadId': {
+      id: '/_authenticated/agent-chat/$threadId'
+      path: '/$threadId'
+      fullPath: '/agent-chat/$threadId'
+      preLoaderRoute: typeof AuthenticatedAgentChatThreadIdRouteImport
+      parentRoute: typeof AuthenticatedAgentChatRoute
+    }
   }
 }
 
 interface AuthenticatedAgentChatRouteChildren {
+  AuthenticatedAgentChatThreadIdRoute: typeof AuthenticatedAgentChatThreadIdRoute
   AuthenticatedAgentChatIndexRoute: typeof AuthenticatedAgentChatIndexRoute
 }
 
 const AuthenticatedAgentChatRouteChildren: AuthenticatedAgentChatRouteChildren =
   {
+    AuthenticatedAgentChatThreadIdRoute: AuthenticatedAgentChatThreadIdRoute,
     AuthenticatedAgentChatIndexRoute: AuthenticatedAgentChatIndexRoute,
   }
 
@@ -294,3 +316,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

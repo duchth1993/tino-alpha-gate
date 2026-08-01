@@ -12,9 +12,15 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as KnowledgeBaseRouteImport } from './routes/knowledge-base'
 import { Route as CryptoAgentRouteImport } from './routes/crypto-agent'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as KnowledgeBaseIndexRouteImport } from './routes/knowledge-base.index'
 import { Route as KnowledgeBaseSlugRouteImport } from './routes/knowledge-base.$slug'
+import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as AuthenticatedAgentChatRouteImport } from './routes/_authenticated/agent-chat'
+import { Route as AuthenticatedAgentChatIndexRouteImport } from './routes/_authenticated/agent-chat.index'
+import { Route as AuthenticatedAgentChatThreadIdRouteImport } from './routes/_authenticated/agent-chat.$threadId'
 
 const PortfolioRoute = PortfolioRouteImport.update({
   id: '/portfolio',
@@ -29,6 +35,15 @@ const KnowledgeBaseRoute = KnowledgeBaseRouteImport.update({
 const CryptoAgentRoute = CryptoAgentRouteImport.update({
   id: '/crypto-agent',
   path: '/crypto-agent',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -46,62 +61,117 @@ const KnowledgeBaseSlugRoute = KnowledgeBaseSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => KnowledgeBaseRoute,
 } as any)
+const ApiChatRoute = ApiChatRouteImport.update({
+  id: '/api/chat',
+  path: '/api/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAgentChatRoute = AuthenticatedAgentChatRouteImport.update({
+  id: '/agent-chat',
+  path: '/agent-chat',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAgentChatIndexRoute =
+  AuthenticatedAgentChatIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedAgentChatRoute,
+  } as any)
+const AuthenticatedAgentChatThreadIdRoute =
+  AuthenticatedAgentChatThreadIdRouteImport.update({
+    id: '/$threadId',
+    path: '/$threadId',
+    getParentRoute: () => AuthenticatedAgentChatRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/crypto-agent': typeof CryptoAgentRoute
   '/knowledge-base': typeof KnowledgeBaseRouteWithChildren
   '/portfolio': typeof PortfolioRoute
+  '/agent-chat': typeof AuthenticatedAgentChatRouteWithChildren
+  '/api/chat': typeof ApiChatRoute
   '/knowledge-base/$slug': typeof KnowledgeBaseSlugRoute
   '/knowledge-base/': typeof KnowledgeBaseIndexRoute
+  '/agent-chat/$threadId': typeof AuthenticatedAgentChatThreadIdRoute
+  '/agent-chat/': typeof AuthenticatedAgentChatIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/crypto-agent': typeof CryptoAgentRoute
   '/portfolio': typeof PortfolioRoute
+  '/api/chat': typeof ApiChatRoute
   '/knowledge-base/$slug': typeof KnowledgeBaseSlugRoute
   '/knowledge-base': typeof KnowledgeBaseIndexRoute
+  '/agent-chat/$threadId': typeof AuthenticatedAgentChatThreadIdRoute
+  '/agent-chat': typeof AuthenticatedAgentChatIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
   '/crypto-agent': typeof CryptoAgentRoute
   '/knowledge-base': typeof KnowledgeBaseRouteWithChildren
   '/portfolio': typeof PortfolioRoute
+  '/_authenticated/agent-chat': typeof AuthenticatedAgentChatRouteWithChildren
+  '/api/chat': typeof ApiChatRoute
   '/knowledge-base/$slug': typeof KnowledgeBaseSlugRoute
   '/knowledge-base/': typeof KnowledgeBaseIndexRoute
+  '/_authenticated/agent-chat/$threadId': typeof AuthenticatedAgentChatThreadIdRoute
+  '/_authenticated/agent-chat/': typeof AuthenticatedAgentChatIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/auth'
     | '/crypto-agent'
     | '/knowledge-base'
     | '/portfolio'
+    | '/agent-chat'
+    | '/api/chat'
     | '/knowledge-base/$slug'
     | '/knowledge-base/'
+    | '/agent-chat/$threadId'
+    | '/agent-chat/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/auth'
     | '/crypto-agent'
     | '/portfolio'
+    | '/api/chat'
     | '/knowledge-base/$slug'
     | '/knowledge-base'
+    | '/agent-chat/$threadId'
+    | '/agent-chat'
   id:
     | '__root__'
     | '/'
+    | '/_authenticated'
+    | '/auth'
     | '/crypto-agent'
     | '/knowledge-base'
     | '/portfolio'
+    | '/_authenticated/agent-chat'
+    | '/api/chat'
     | '/knowledge-base/$slug'
     | '/knowledge-base/'
+    | '/_authenticated/agent-chat/$threadId'
+    | '/_authenticated/agent-chat/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
   CryptoAgentRoute: typeof CryptoAgentRoute
   KnowledgeBaseRoute: typeof KnowledgeBaseRouteWithChildren
   PortfolioRoute: typeof PortfolioRoute
+  ApiChatRoute: typeof ApiChatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -127,6 +197,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CryptoAgentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -148,8 +232,63 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof KnowledgeBaseSlugRouteImport
       parentRoute: typeof KnowledgeBaseRoute
     }
+    '/api/chat': {
+      id: '/api/chat'
+      path: '/api/chat'
+      fullPath: '/api/chat'
+      preLoaderRoute: typeof ApiChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/agent-chat': {
+      id: '/_authenticated/agent-chat'
+      path: '/agent-chat'
+      fullPath: '/agent-chat'
+      preLoaderRoute: typeof AuthenticatedAgentChatRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/agent-chat/': {
+      id: '/_authenticated/agent-chat/'
+      path: '/'
+      fullPath: '/agent-chat/'
+      preLoaderRoute: typeof AuthenticatedAgentChatIndexRouteImport
+      parentRoute: typeof AuthenticatedAgentChatRoute
+    }
+    '/_authenticated/agent-chat/$threadId': {
+      id: '/_authenticated/agent-chat/$threadId'
+      path: '/$threadId'
+      fullPath: '/agent-chat/$threadId'
+      preLoaderRoute: typeof AuthenticatedAgentChatThreadIdRouteImport
+      parentRoute: typeof AuthenticatedAgentChatRoute
+    }
   }
 }
+
+interface AuthenticatedAgentChatRouteChildren {
+  AuthenticatedAgentChatThreadIdRoute: typeof AuthenticatedAgentChatThreadIdRoute
+  AuthenticatedAgentChatIndexRoute: typeof AuthenticatedAgentChatIndexRoute
+}
+
+const AuthenticatedAgentChatRouteChildren: AuthenticatedAgentChatRouteChildren =
+  {
+    AuthenticatedAgentChatThreadIdRoute: AuthenticatedAgentChatThreadIdRoute,
+    AuthenticatedAgentChatIndexRoute: AuthenticatedAgentChatIndexRoute,
+  }
+
+const AuthenticatedAgentChatRouteWithChildren =
+  AuthenticatedAgentChatRoute._addFileChildren(
+    AuthenticatedAgentChatRouteChildren,
+  )
+
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAgentChatRoute: typeof AuthenticatedAgentChatRouteWithChildren
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAgentChatRoute: AuthenticatedAgentChatRouteWithChildren,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
 interface KnowledgeBaseRouteChildren {
   KnowledgeBaseSlugRoute: typeof KnowledgeBaseSlugRoute
@@ -167,20 +306,13 @@ const KnowledgeBaseRouteWithChildren = KnowledgeBaseRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
   CryptoAgentRoute: CryptoAgentRoute,
   KnowledgeBaseRoute: KnowledgeBaseRouteWithChildren,
   PortfolioRoute: PortfolioRoute,
+  ApiChatRoute: ApiChatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

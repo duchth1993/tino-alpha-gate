@@ -166,8 +166,6 @@ Give the user a concise answer with one practical takeaway, one risk note, and a
     }
 
     return Response.json({ reply: replyText });
-
-    return Response.json({ reply });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown server error";
     const isAuthIssue = /api key|401|403|unauthorized|forbidden/i.test(message);

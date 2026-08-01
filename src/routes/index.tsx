@@ -27,6 +27,7 @@ const NAV = [
   { href: "#about", label: "About" },
   { href: "#projects", label: "Projects" },
   { href: "#agent", label: "Tino Agent" },
+  { href: "/agent-chat", label: "Agent Chat", internal: true as const },
   { href: "/portfolio", label: "Creator Portfolio", internal: true as const },
   { href: "/knowledge-base", label: "Knowledge Base", internal: true as const },
   { href: "/crypto-agent", label: "Crypto Agent", internal: true as const },
@@ -395,14 +396,22 @@ function TinoAgent() {
               <AgentFeature icon={<Brain className="h-5 w-5" />} title="Market Sentiment Analysis" />
             </div>
 
-            <Link
-              to="/crypto-agent"
-              className="mt-10 group inline-flex items-center gap-2 rounded-full bg-gradient-gold px-6 py-3 text-sm font-semibold text-background shadow-[0_0_30px_-6px_rgba(255,200,0,0.7)] transition-all hover:-translate-y-0.5"
-            >
-              <Bot className="h-4 w-4" />
-              Explore the crypto agent concept
-              <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-            </Link>
+            <div className="mt-10 flex flex-wrap gap-3">
+              <Link
+                to="/agent-chat"
+                className="group inline-flex items-center gap-2 rounded-full bg-gradient-gold px-6 py-3 text-sm font-semibold text-background shadow-[0_0_30px_-6px_rgba(255,200,0,0.7)] transition-all hover:-translate-y-0.5"
+              >
+                <Bot className="h-4 w-4" />
+                Chat with Tino Agent
+                <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+              <Link
+                to="/crypto-agent"
+                className="inline-flex items-center gap-2 rounded-full border border-primary/40 px-6 py-3 text-sm font-semibold text-foreground transition-colors hover:border-primary"
+              >
+                Explore the crypto agent concept
+              </Link>
+            </div>
           </div>
 
           <div className="relative">

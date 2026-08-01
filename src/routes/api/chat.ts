@@ -77,7 +77,7 @@ export const Route = createFileRoute("/api/chat")({
         const result = streamText({
           model: gateway(TINO_AGENT_MODEL),
           system: TINO_AGENT_SYSTEM_PROMPT,
-          messages: convertToModelMessages(uiMessages),
+          messages: await convertToModelMessages(uiMessages),
         });
 
         return result.toUIMessageStreamResponse({

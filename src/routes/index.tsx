@@ -17,6 +17,7 @@ import {
   Zap,
   ChevronRight,
 } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { useState } from "react";
 
 export const Route = createFileRoute("/")({
@@ -30,7 +31,6 @@ const NAV = [
   { href: "/agent-chat", label: "Agent Chat", internal: true as const },
   { href: "/portfolio", label: "Creator Portfolio", internal: true as const },
   { href: "/knowledge-base", label: "Knowledge Base", internal: true as const },
-  { href: "/crypto-agent", label: "Crypto Agent", internal: true as const },
   { href: "#community", label: "Community" },
   { href: "#contact", label: "Contact" },
 ];
@@ -80,6 +80,7 @@ function BackgroundFX() {
 }
 
 function Nav() {
+  const [open, setOpen] = useState(false);
   return (
     <header className="sticky top-0 z-50 border-b border-border/40 bg-background/70 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
@@ -123,7 +124,53 @@ function Nav() {
           <Send className="h-3.5 w-3.5" />
           Telegram
         </a>
+        <button
+          type="button"
+          aria-label={open ? "Đóng menu" : "Mở menu"}
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border/60 text-foreground md:hidden"
+        >
+          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
       </div>
+
+      {open && (
+        <div className="border-t border-border/40 bg-background/95 backdrop-blur-xl md:hidden">
+          <nav className="mx-auto flex max-w-6xl flex-col px-6 py-3">
+            {NAV.map((n) =>
+              "internal" in n ? (
+                <Link
+                  key={n.href}
+                  to={n.href}
+                  onClick={() => setOpen(false)}
+                  className="border-b border-border/30 py-3 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  {n.label}
+                </Link>
+              ) : (
+                <a
+                  key={n.href}
+                  href={n.href}
+                  onClick={() => setOpen(false)}
+                  className="border-b border-border/30 py-3 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  {n.label}
+                </a>
+              )
+            )}
+            <a
+              href="https://t.me/superairdrop79"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex items-center justify-center gap-2 rounded-full border border-primary/40 bg-primary/5 px-4 py-2.5 text-xs font-medium text-primary"
+            >
+              <Send className="h-3.5 w-3.5" />
+              Telegram
+            </a>
+          </nav>
+        </div>
+      )}
     </header>
   );
 }
@@ -404,12 +451,6 @@ function TinoAgent() {
                 <Bot className="h-4 w-4" />
                 Chat with Tino Agent
                 <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-              </Link>
-              <Link
-                to="/crypto-agent"
-                className="inline-flex items-center gap-2 rounded-full border border-primary/40 px-6 py-3 text-sm font-semibold text-foreground transition-colors hover:border-primary"
-              >
-                Explore the crypto agent concept
               </Link>
             </div>
           </div>

@@ -17,8 +17,10 @@ import {
   Zap,
   ChevronRight,
 } from "lucide-react";
+import { FileText, Download } from "lucide-react";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
+import cvAsset from "@/assets/tino-ha-cv.pdf.asset.json";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -322,6 +324,38 @@ function About() {
             handle="duchth1993@gmail.com"
             href="mailto:duchth1993@gmail.com"
           />
+          <div className="rounded-xl border border-primary/30 bg-gradient-to-br from-primary/10 to-transparent p-5 backdrop-blur">
+            <div className="flex items-center gap-3">
+              <span className="grid h-10 w-10 place-items-center rounded-lg border border-primary/30 bg-primary/10 text-primary">
+                <FileText className="h-5 w-5" />
+              </span>
+              <div>
+                <div className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                  Curriculum Vitae
+                </div>
+                <div className="text-sm font-medium text-foreground">Tino Ha · CV (PDF)</div>
+              </div>
+            </div>
+            <div className="mt-4 flex gap-2">
+              <a
+                href={cvAsset.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-gradient-gold px-4 py-2 text-xs font-semibold text-background transition-transform hover:-translate-y-0.5"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                View CV
+              </a>
+              <a
+                href={cvAsset.url}
+                download="Tino-Ha-CV.pdf"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-primary/40 px-4 py-2 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Download
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </section>
